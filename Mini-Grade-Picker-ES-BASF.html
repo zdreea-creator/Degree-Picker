@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>🎮 Juego Selector de Estudios (ES – 16 combinaciones)</title>
+<style>
+  :root{
+    --bg1:#002d4d; --bg2:#004c97; --panel:rgba(255,255,255,.07);
+    --accent:#6bbf45; --text:#fff; --muted:rgba(255,255,255,.85);
+  }
+  html,body{height:100%}
+  body{margin:0;font-family:'Segoe UI',system-ui,Arial,sans-serif;color:var(--text);
+       background:linear-gradient(135deg,var(--bg1),var(--bg2));display:flex;align-items:center;justify-content:center;
+       padding:26px}
+  .card{width:min(960px,96vw);background:var(--panel);backdrop-filter:blur(10px);
+        border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:22px 20px 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  h1{margin:8px 0 6px;font-size:clamp(22px,3vw,32px)}
+  p.sub{margin:0 0 12px;color:var(--muted)}
+  .title{font-weight:700;margin:10px 0 6px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+  label.choice{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;
+               border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);cursor:pointer;transition:.15s}
+  label.choice:hover{background:rgba(255,255,255,.10)}
+  input[type=radio]{width:18px;height:18px;accent-color:var(--accent)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  button{border:none;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+  .primary{background:var(--accent);color:#0b1220}
+  .ghost{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.3)}
+  .result{display:none;margin-top:14px;padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+          background:rgba(255,255,255,.10)}
+  .result h3{margin:0 0 6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);font-size:14px}
+  .hint{color:var(--muted);font-size:12px;margin-top:8px}
+  .footer{margin-top:12px;color:var(--muted);font-size:12px}
+.logoBox{display:flex;align-items:center;gap:10px;background:#004c97;padding:10px 18px;border-radius:12px;width:max-content;margin-bottom:10px}.square{width:20px;height:20px;background:white;border-radius:2px}.basfText{font-weight:800;font-size:18px;letter-spacing:1px}</style>
+</head>
+<body>
+<main class="card" role="main"><div class="logoBox"><div class="square"></div><div class="basfText">BASF</div></div>
+<h1>🎮 Juego Selector de Estudios</h1>
+<p class="sub">Paso 1: elige una puerta · Paso 2: elige una herramienta · Paso 3: pulsa <strong>Revelar</strong></p>
+<section>
+<div class="title">Paso 1 — Elige una Puerta</div>
+<div class="grid">
+<label class="choice"><span>🚪</span> A – Me gusta crear cosas <input name="door" style="margin-left:auto" type="radio" value="A"/></label>
+<label class="choice"><span>🚪</span> B – Me gusta resolver problemas <input name="door" style="margin-left:auto" type="radio" value="B"/></label>
+<label class="choice"><span>🚪</span> C – Me gusta ayudar a las personas <input name="door" style="margin-left:auto" type="radio" value="C"/></label>
+<label class="choice"><span>🚪</span> D – Me gusta entender cómo funciona el mundo <input name="door" style="margin-left:auto" type="radio" value="D"/></label>
+</div>
+</section>
+<section>
+<div class="title">Paso 2 — Elige una Herramienta</div>
+<div class="grid">
+<label class="choice"><span>🛠️</span> Ordenador <input name="tool" style="margin-left:auto" type="radio" value="Ordenador"/></label>
+<label class="choice"><span>🎨</span> Papel y Lápiz <input name="tool" style="margin-left:auto" type="radio" value="Papel"/></label>
+<label class="choice"><span>🧠</span> Hablar <input name="tool" style="margin-left:auto" type="radio" value="Hablar"/></label>
+<label class="choice"><span>🔍</span> Investigación <input name="tool" style="margin-left:auto" type="radio" value="Investigar"/></label>
+</div>
+</section>
+<div class="actions">
+<button class="primary" id="reveal">Revelar</button>
+<button class="ghost" id="reset" title="Borrar selecciones">Reiniciar</button>
+</div>
+<section aria-live="polite" class="result" id="result"></section>
+<div class="footer">Consejo: úsalo como punto de partida; explora 2–3 resultados y quédate con lo que más te motive.</div>
+</main>
+<script>
+  // Mapeo completo de 16 combinaciones (Puerta A–D x Herramienta Ordenador/Papel/Hablar/Investigar)
+  const MAP = {
+    // A
+    "A|Papel": ["Diseño","Marketing","Artes Creativas","Comunicación Visual","Ilustración","Branding"],
+    "A|Ordenador": ["Diseño Digital","UX/UI","Artes Multimedia","Diseño Web","Diseño de Interacción","Motion Graphics"],
+    "A|Hablar": ["Gestión de Proyectos Creativos","Estrategia Publicitaria","Escritura Creativa","Medios y Comunicación","Estrategia de Contenidos","Dirección Creativa"],
+    "A|Investigar": ["Historia del Arte","Estudios Culturales","Investigación de Mercados","Prospectiva de Tendencias","Sociología del Arte","Industrias Creativas"],
+    // B
+    "B|Ordenador": ["Ingeniería (Software/Eléctrica/Mecánica/Industrial)","Ciencia de Datos","Informática","Ciberseguridad","IA y Robótica","Matemáticas"],
+    "B|Papel": ["Arquitectura","Diseño Industrial","Dibujo Técnico","Matemáticas","Fundamentos de Ingeniería","Urbanismo"],
+    "B|Hablar": ["Administración de Empresas","Dirección/Management","Consultoría","Estudios de Liderazgo","Psicología Organizacional","Emprendimiento"],
+    "B|Investigar": ["Ciencias (Física/Química/Biología)","Economía","Analítica","Estadística","Ciencias Ambientales","Investigación de Operaciones"],
+    // C
+    "C|Hablar": ["Psicología","Recursos Humanos","Educación","Orientación/Consejería","Psicología Social","Logopedia"],
+    "C|Papel": ["Comunicación","Trabajo Social","Periodismo","Relaciones Públicas","Desarrollo Comunitario","Antropología"],
+    "C|Ordenador": ["Tecnología Educativa","Analítica de RRHH","Diseño de Aprendizaje Digital","Tecnología con Impacto Social","Tecnología Asistiva","Informática en Salud Pública"],
+    "C|Investigar": ["Sociología","Salud Pública","Antropología","Política Social","Estudios de Desarrollo","Estudios de Infancia y Familia"],
+    // D
+    "D|Investigar": ["Biología","Ciencia Política","Física","Sociología","Estudios Ambientales","Filosofía (analítica)"],
+    "D|Hablar": ["Derecho","Relaciones Internacionales","Diplomacia","Políticas Públicas","Estudios Globales","Estudios Jurídicos"],
+    "D|Ordenador": ["Ciencia de Datos","Análisis Geoespacial","Modelización Climática","Física Computacional","IA para la Ciencia","Modelización Económica"],
+    "D|Papel": ["Filosofía","Historia","Lingüística","Teoría Política","Literatura","Estudios Culturales"]
+  };
+
+  function pick(name){
+    const el = document.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : '';
+  }
+
+  function show(list){
+    const box = document.getElementById('result');
+    if(!list){
+      box.style.display='block';
+      box.innerHTML = '⚠️ Selecciona una puerta y una herramienta.';
+      return;
+    }
+    const chips = list.map(x=>`<span class="chip">${x}</span>`).join('');
+    box.style.display='block';
+    box.innerHTML = `<h3>Tu coincidencia</h3><div class="chips">${chips}</div><div class="hint">Pista: habla con alguien del área y pregunta por su día a día.</div>`;
+  }
+
+  document.getElementById('reveal').addEventListener('click', ()=>{
+    const key = `${pick('door')}|${pick('tool')}`;
+    show(MAP[key]);
+  });
+
+  document.getElementById('reset').addEventListener('click', ()=>{
+    document.querySelectorAll('input[type=radio]').forEach(i=> i.checked=false);
+    const box = document.getElementById('result');
+    box.style.display='none'; box.innerHTML='';
+  });
+</script>
+</body>
+</html>
